@@ -6,6 +6,7 @@ from app.api.profile import get_active_user
 from app.core.database import get_db
 from app.core.gemini_client import GeminiError
 from app.models.conversation import ConversationSession
+from app.models.user import UserProfile
 from app.schemas.conversation import (
     ConversationEndRequest,
     ConversationMessageRequest,
@@ -23,8 +24,11 @@ router = APIRouter(tags=["Conversation"])
 
 
 @router.post("/conversation/start", response_model=ConversationTurnResponse, summary="Start an AI speaking session")
-async def start_conversation(payload: ConversationStartRequest, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+async def start_conversation(
+    payload: ConversationStartRequest,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     try:
         return await start_conversation_session(
             db=db,
@@ -38,8 +42,11 @@ async def start_conversation(payload: ConversationStartRequest, db: Session = De
 
 
 @router.post("/conversation/message", response_model=ConversationTurnResponse, summary="Send a message in an active session")
-async def post_conversation_message(payload: ConversationMessageRequest, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+async def post_conversation_message(
+    payload: ConversationMessageRequest,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     try:
         return await send_conversation_turn(
             db=db,
@@ -53,8 +60,11 @@ async def post_conversation_message(payload: ConversationMessageRequest, db: Ses
 
 
 @router.post("/conversation/end", response_model=ConversationSessionOut, summary="End an active conversation session")
-def end_conversation(payload: ConversationEndRequest, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def end_conversation(
+    payload: ConversationEndRequest,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     return end_conversation_session(
         db=db,
         user_id=user.id,
@@ -64,8 +74,10 @@ def end_conversation(payload: ConversationEndRequest, db: Session = Depends(get_
 
 
 @router.get("/conversation/history", response_model=List[ConversationSessionOut], summary="List past conversation sessions")
-def get_conversation_history(db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def get_conversation_history(
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     return (
         db.query(ConversationSession)
         .options(joinedload(ConversationSession.messages))
@@ -77,8 +89,11 @@ def get_conversation_history(db: Session = Depends(get_db)):
 
 
 @router.get("/conversation/{session_id}", response_model=ConversationSessionOut, summary="Get one conversation session")
-def get_conversation_detail(session_id: int, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def get_conversation_detail(
+    session_id: int,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     session = (
         db.query(ConversationSession)
         .options(joinedload(ConversationSession.messages))

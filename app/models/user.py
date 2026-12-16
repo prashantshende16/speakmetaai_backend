@@ -9,9 +9,16 @@ from app.models.base import TimestampMixin
 
 class UserProfile(Base, TimestampMixin):
     __tablename__ = "user_profiles"
+    __table_args__ = (
+        Index("ix_user_profiles_email", "email"),
+        Index("ix_user_profiles_auth_token", "auth_token"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
+    email: Mapped[Optional[str]] = mapped_column(String(180), unique=True, nullable=True)
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    auth_token: Mapped[Optional[str]] = mapped_column(String(128), unique=True, nullable=True)
     native_language: Mapped[str] = mapped_column(String(30), nullable=False, default="Marathi")
     english_level: Mapped[str] = mapped_column(String(30), nullable=False, default="Beginner")
     learning_goal: Mapped[str] = mapped_column(String(60), nullable=False, default="Daily Communication")

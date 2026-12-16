@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import router as auth_router
 from app.api.conversation import router as conversation_router
 from app.api.correction import router as correction_router
 from app.api.health import router as health_router
@@ -40,6 +41,7 @@ app.add_middleware(
 )
 
 app.include_router(health_router, prefix="/api")
+app.include_router(auth_router, prefix="/api")
 app.include_router(profile_router, prefix="/api")
 app.include_router(settings_router, prefix="/api")
 app.include_router(progress_router, prefix="/api")

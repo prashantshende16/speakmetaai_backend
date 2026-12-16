@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.api.profile import get_active_user
 from app.core.database import get_db
 from app.core.gemini_client import GeminiError
+from app.models.user import UserProfile
 from app.schemas.correction import (
     CommonMistakeSummary,
     CorrectionCheckRequest,
@@ -20,8 +21,11 @@ router = APIRouter(tags=["Sentence Correction"])
 
 
 @router.post("/correction/check", response_model=CorrectionResponse, summary="Check & correct a sentence")
-async def check_sentence(payload: CorrectionCheckRequest, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+async def check_sentence(
+    payload: CorrectionCheckRequest,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     try:
         return await check_sentence_with_ai(
             db=db,
@@ -34,12 +38,10 @@ async def check_sentence(payload: CorrectionCheckRequest, db: Session = Depends(
 
 
 @router.get("/correction/history", response_model=List[CorrectionResponse], summary="Get correction history")
-def get_correction_history(db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def get_correction_history(user: UserProfile = Depends(get_active_user), db: Session = Depends(get_db)):
     return list_correction_history(db=db, user_id=user.id)
 
 
 @router.get("/correction/common-mistakes", response_model=List[CommonMistakeSummary], summary="Get recurring mistake summary")
-def get_common_mistakes(db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def get_common_mistakes(user: UserProfile = Depends(get_active_user), db: Session = Depends(get_db)):
     return list_common_mistakes(db=db, user_id=user.id)

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.api.profile import get_active_user
 from app.core.database import get_db
-from app.models.user import AppSetting, LearningPreference
+from app.models.user import AppSetting, LearningPreference, UserProfile
 from app.schemas.settings import SettingsResponse, SettingsUpdate
 
 router = APIRouter(tags=["Settings"])
@@ -31,14 +31,16 @@ def _build_settings_response(user, db: Session) -> SettingsResponse:
 
 
 @router.get("/settings", response_model=SettingsResponse, summary="Get user learning settings")
-def get_settings(db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def get_settings(user: UserProfile = Depends(get_active_user), db: Session = Depends(get_db)):
     return _build_settings_response(user, db)
 
 
 @router.put("/settings", response_model=SettingsResponse, summary="Update user learning settings")
-def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def update_settings(
+    payload: SettingsUpdate,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     if user.preferences is None:
         user.preferences = LearningPreference(user_id=user.id)
 

@@ -50,10 +50,30 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Create all database tables if they do not exist."""
+    """Create all database tables if they do not exist and apply lightweight migrations."""
     import app.models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    _apply_sqlite_migrations()
+
+
+def _apply_sqlite_migrations() -> None:
+    """Add new columns to existing SQLite tables if upgrading from an earlier schema."""
+    if not settings.DATABASE_URL.startswith("sqlite"):
+        return
+    with engine.begin() as conn:
+        cols = {
+            row[1]
+            for row in conn.execute(text("PRAGMA table_info(user_profiles)")).fetchall()
+        }
+        if "email" not in cols:
+            conn.execute(text("ALTER TABLE user_profiles ADD COLUMN email VARCHAR(180)"))
+        if "password_hash" not in cols:
+            conn.execute(text("ALTER TABLE user_profiles ADD COLUMN password_hash VARCHAR(255)"))
+        if "auth_token" not in cols:
+            conn.execute(text("ALTER TABLE user_profiles ADD COLUMN auth_token VARCHAR(128)"))
+        conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_user_profiles_email ON user_profiles (email)"))
+        conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_user_profiles_auth_token ON user_profiles (auth_token)"))
 
 
 def check_db_connection() -> bool:

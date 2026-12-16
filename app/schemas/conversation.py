@@ -27,6 +27,7 @@ class ConversationTurnResponse(BaseModel):
     native_translation: Optional[str] = None
     grammar_explanation: Optional[str] = None
     detected_mistake_type: str = "None"
+    suggested_replies: List[str] = []
     total_words_spoken: int = 0
 
 

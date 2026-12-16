@@ -79,6 +79,8 @@ async def start_conversation_session(
 
     ai_text = str(result.get("ai_response") or f"Hello {user.name}! How are you doing today?")
     native_tr = result.get("native_translation")
+    raw_suggestions = result.get("suggested_replies") or []
+    suggested_replies = [str(s) for s in raw_suggestions if str(s).strip()][:3]
 
     ai_msg = ConversationMessage(
         session_id=session.id,
@@ -97,6 +99,7 @@ async def start_conversation_session(
         native_translation=str(native_tr) if native_tr else None,
         grammar_explanation=None,
         detected_mistake_type="None",
+        suggested_replies=suggested_replies,
         total_words_spoken=0,
     )
 
@@ -164,6 +167,8 @@ async def send_conversation_turn(
     native_tr = result.get("native_translation")
     grammar_exp = result.get("grammar_explanation")
     mistake_type = str(result.get("detected_mistake_type") or "None")
+    raw_suggestions = result.get("suggested_replies") or []
+    suggested_replies = [str(s) for s in raw_suggestions if str(s).strip()][:3]
 
     word_count = len(user_message.split())
     session.total_words_spoken += word_count
@@ -216,6 +221,7 @@ async def send_conversation_turn(
         native_translation=str(native_tr) if native_tr else None,
         grammar_explanation=str(grammar_exp) if grammar_exp else None,
         detected_mistake_type=mistake_type,
+        suggested_replies=suggested_replies,
         total_words_spoken=session.total_words_spoken,
     )
 

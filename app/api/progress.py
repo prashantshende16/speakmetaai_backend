@@ -8,6 +8,7 @@ from app.core.database import get_db
 from app.models.conversation import ConversationSession, SentenceCorrection
 from app.models.learning import LearningDay, LessonProgress, UserVocabulary
 from app.models.progress import DailyProgress, LearningStreak
+from app.models.user import UserProfile
 from app.schemas.progress import DashboardResponse, JourneySummary, RoadmapDaySummary
 from app.services.seed_service import seed_learning_roadmap
 
@@ -15,8 +16,7 @@ router = APIRouter(tags=["Progress"])
 
 
 @router.get("/progress/dashboard", response_model=DashboardResponse, summary="Get home dashboard metrics")
-def get_dashboard(db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def get_dashboard(user: UserProfile = Depends(get_active_user), db: Session = Depends(get_db)):
     seed_learning_roadmap(db)
 
     today = date.today()

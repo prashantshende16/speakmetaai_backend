@@ -6,6 +6,7 @@ from app.api.profile import get_active_user
 from app.core.database import get_db
 from app.core.gemini_client import GeminiError
 from app.models.learning import FavouriteSentence
+from app.models.user import UserProfile
 from app.schemas.translation import (
     FavouriteSentenceOut,
     FavouriteSentenceRequest,
@@ -18,8 +19,11 @@ router = APIRouter(tags=["Translation"])
 
 
 @router.post("/translation", response_model=TranslationResponse, summary="Translate Marathi or Hindi to natural English")
-async def translate_sentence(payload: TranslationRequest, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+async def translate_sentence(
+    payload: TranslationRequest,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     try:
         return await translate_to_natural_english(
             db=db,
@@ -32,8 +36,11 @@ async def translate_sentence(payload: TranslationRequest, db: Session = Depends(
 
 
 @router.post("/translation/favourite", response_model=FavouriteSentenceOut, summary="Save a sentence to favourites")
-def save_favourite_sentence(payload: FavouriteSentenceRequest, db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def save_favourite_sentence(
+    payload: FavouriteSentenceRequest,
+    user: UserProfile = Depends(get_active_user),
+    db: Session = Depends(get_db),
+):
     fav = FavouriteSentence(
         user_id=user.id,
         english_sentence=payload.english_sentence.strip(),
@@ -48,8 +55,7 @@ def save_favourite_sentence(payload: FavouriteSentenceRequest, db: Session = Dep
 
 
 @router.get("/translation/favourites", response_model=List[FavouriteSentenceOut], summary="List favourite sentences")
-def get_favourite_sentences(db: Session = Depends(get_db)):
-    user = get_active_user(db)
+def get_favourite_sentences(user: UserProfile = Depends(get_active_user), db: Session = Depends(get_db)):
     return (
         db.query(FavouriteSentence)
         .filter(FavouriteSentence.user_id == user.id)
